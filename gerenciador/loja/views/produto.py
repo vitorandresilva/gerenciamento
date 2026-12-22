@@ -24,7 +24,7 @@ class ProdutoViewSet(ModelViewSet):
         return [IsAdminUser()]
     # Filtros
     filter_backends = [DjangoFilterBackend, OrderingFilter]
-    filerset_class = ProdutoFilter
+    filterset_class = ProdutoFilter
     ordering_fields = ["preco", "criado_em", "nome", "marca"] # Parâmetros pelo que se pode ordenar
     def perform_create(self, serializer):
         serializer.save(usuario=self.request.user)

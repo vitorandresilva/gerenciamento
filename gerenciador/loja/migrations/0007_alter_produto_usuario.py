@@ -5,6 +5,24 @@ from django.conf import settings
 from django.db import migrations, models
 
 
+def atribuir_usuario_a_produtos_legados(apps, schema_editor):
+    Produto = apps.get_model('loja', 'Produto')
+    User = apps.get_model(*settings.AUTH_USER_MODEL.split('.', maxsplit=1))
+    produtos_sem_usuario = Produto.objects.using(schema_editor.connection.alias).filter(usuario__isnull=True)
+
+    if not produtos_sem_usuario.exists():
+        return
+
+    usuarios = User.objects.using(schema_editor.connection.alias)
+    usuario = usuarios.filter(is_superuser=True).order_by('pk').first() or usuarios.order_by('pk').first()
+    if usuario is None:
+        raise RuntimeError(
+            'Existem produtos sem usuário. Crie um usuário e execute as migrações novamente.'
+        )
+
+    produtos_sem_usuario.update(usuario_id=usuario.pk)
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -13,6 +31,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RunPython(
+            atribuir_usuario_a_produtos_legados,
+            migrations.RunPython.noop,
+        ),
         migrations.AlterField(
             model_name='produto',
             name='usuario',
