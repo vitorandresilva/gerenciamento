@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from loja.models.marca import Marca
 from loja.managers.produto_manager import ProdutoManager
+from uploader.models import Image
 
 class Produto(models.Model):
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="produtos")
@@ -10,6 +11,14 @@ class Produto(models.Model):
     capacidade = models.IntegerField(null=True, blank=True)
     preco = models.DecimalField(max_digits=10, decimal_places=2)
     quantidade = models.IntegerField()
+    imagem = models.ForeignKey(
+        Image,
+        related_name='+',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        default=None,
+    )
     marca = models.ForeignKey(Marca, on_delete=models.PROTECT, related_name="produtos")
     ativo = models.BooleanField(default=True)
     criado_em = models.DateTimeField(auto_now_add=True)

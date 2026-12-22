@@ -1,17 +1,27 @@
 import mimetypes
 import uuid
 
+from django.conf import settings
 from django.db import models
+
+from uploader.helpers.files import get_content_type
 
 
 def image_file_path(image, _) -> str:
-    extension: str = mimetypes.guess_extension(image.file.file.content_type)
+    extension: str = mimetypes.guess_extension(get_content_type(image.file))
     if extension == ".jpe":
         extension = ".jpg"
     return f"images/{image.public_id}{extension or ''}"
 
 
 class Image(models.Model):
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="uploaded_images",
+        null=True,
+        blank=True,
+    )
     attachment_key = models.UUIDField(
         max_length=255,
         default=uuid.uuid4,

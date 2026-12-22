@@ -1,6 +1,7 @@
+from django.conf import settings
 from rest_framework import serializers
 
-from uploader.helpers.files import CONTENT_TYPE_JPG, CONTENT_TYPE_PNG
+from uploader.helpers.files import CONTENT_TYPE_JPG, CONTENT_TYPE_PNG, get_content_type
 from uploader.models import Image
 
 
@@ -13,9 +14,26 @@ class ImageUploadSerializer(serializers.ModelSerializer):
 
     def validate_file(self, value):
         valid_content_types = [CONTENT_TYPE_JPG, CONTENT_TYPE_PNG]
-        if value.content_type not in valid_content_types:
+        if get_content_type(value) not in valid_content_types:
             raise serializers.ValidationError("Invalid or corrupted image.")
+        if value.size > settings.IMAGE_UPLOAD_MAX_SIZE:
+            raise serializers.ValidationError("A imagem excede o tamanho máximo permitido.")
         return value
+
+
+class ImageAttachmentField(serializers.SlugRelatedField):
+    def __init__(self, **kwargs):
+        super().__init__(slug_field="attachment_key", queryset=Image.objects.none(), **kwargs)
+
+    def get_queryset(self):
+        request = self.context.get("request")
+        if request is None or not request.user.is_authenticated:
+            return Image.objects.none()
+        return Image.objects.filter(uploaded_by=request.user)
+
+    def to_internal_value(self, data):
+        attachment_key = serializers.UUIDField().run_validation(data)
+        return super().to_internal_value(attachment_key)
 
 
 class ImageSerializer(serializers.ModelSerializer):

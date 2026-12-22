@@ -7,6 +7,14 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
+GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "30000"))
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+IMAGE_UPLOAD_MAX_SIZE = 10 * 1024 * 1024
+
 SECRET_KEY = 'django-insecure-ynszdn!=(vvs6owd!d$44nxx^3snv2_f&a(m#28j&y!^6(qt_e'
 DEBUG = True
 
