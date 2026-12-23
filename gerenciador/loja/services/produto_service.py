@@ -5,7 +5,7 @@ from django.conf import settings
 from loja.models.marca import Marca
 from loja.models.produto import Produto
 from loja.services.ai_service import analisar_produto
-from uploader.helpers.files import CONTENT_TYPE_JPG, CONTENT_TYPE_PNG, get_content_type
+from uploader.helpers.files import IMAGE_CONTENT_TYPES, get_content_type
 
 class ProdutoService:
     @staticmethod
@@ -27,7 +27,7 @@ class ProdutoService:
                 if arquivo.size > settings.IMAGE_UPLOAD_MAX_SIZE:
                     raise ValueError("A imagem excede o tamanho máximo permitido.")
                 mime_type = get_content_type(arquivo)
-                if mime_type not in [CONTENT_TYPE_JPG, CONTENT_TYPE_PNG]:
+                if mime_type not in IMAGE_CONTENT_TYPES:
                     raise ValueError("Formato de imagem não suportado.")
                 imagem_bytes = arquivo.read(settings.IMAGE_UPLOAD_MAX_SIZE + 1)
                 if len(imagem_bytes) > settings.IMAGE_UPLOAD_MAX_SIZE:

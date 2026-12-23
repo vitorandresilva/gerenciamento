@@ -30,7 +30,7 @@ class ImageUploadTests(APITestCase):
         return foto.getvalue()
 
     def test_formatos_permitidos_sao_detectados_pelo_conteudo(self):
-        for formato, extensao in (("PNG", ".png"), ("JPEG", ".jpg")):
+        for formato, extensao in (("PNG", ".png"), ("JPEG", ".jpg"), ("WEBP", ".webp")):
             with self.subTest(formato=formato):
                 foto = SimpleUploadedFile("nome-errado.jpg", self.foto(formato), "text/plain")
                 resposta = self.client.post(self.url, {"file": foto}, format="multipart")
@@ -41,7 +41,7 @@ class ImageUploadTests(APITestCase):
                 self.assertTrue(resposta.data["url"].startswith("/media/images/"))
 
     def test_arquivos_corrompidos_e_formatos_nao_permitidos_sao_rejeitados(self):
-        for conteudo in (b"nao e uma imagem", self.foto("GIF")):
+        for conteudo in (b"nao e uma imagem", b"RIFF\x00\x00\x00\x00WEBP", self.foto("GIF")):
             with self.subTest(conteudo=conteudo[:10]):
                 resposta = self.client.post(self.url, {
                     "file": SimpleUploadedFile("foto.png", conteudo, "image/png"),

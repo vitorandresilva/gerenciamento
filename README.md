@@ -41,7 +41,7 @@ O login permanece em `POST /api/v1/auth/login/`.
 
 1. Envie a fotografia para `POST /api/media/images/` como `multipart/form-data`,
    no campo `file`. O campo `description` é opcional. São aceitas imagens JPEG e
-   PNG válidas de até 10 MiB. A resposta `201` inclui `attachment_key` e `url`.
+   PNG ou WebP válidas de até 10 MiB. A resposta `201` inclui `attachment_key` e `url`.
    O endpoint `GET` lista somente as imagens do vendedor autenticado.
 2. Envie a chave para `POST /api/v1/produtos/analisar-imagem/`:
 

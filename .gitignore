@@ -4,6 +4,17 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .pdm-python
+.coverage
+.coverage.*
+htmlcov/
 .env
 .venv
+__pypackages__/
+*.log
+*.sqlite3
+*.sqlite3-*
+*.db
+staticfiles/
+pdm.lock
+.DS_Store
 gerenciador/media/

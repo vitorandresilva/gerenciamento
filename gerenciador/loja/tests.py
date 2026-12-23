@@ -112,6 +112,23 @@ class CadastroPorImagemTests(APITestCase):
         self.assertEqual(leitura.data["imagem"]["url"], imagem.url)
         self.assertNotIn("attachment_key", leitura.data["imagem"])
 
+    def test_jpeg_da_camera_e_webp_sao_analisados_com_mime_correto(self):
+        for formato, mime_type in (("JPEG", "image/jpeg"), ("WEBP", "image/webp")):
+            with self.subTest(formato=formato):
+                foto = BytesIO()
+                PillowImage.new("RGB", (8, 8), "blue").save(foto, format=formato)
+                conteudo = foto.getvalue()
+                upload = self.client.post(self.upload_url, {
+                    "file": SimpleUploadedFile("foto.jpg", conteudo, content_type="image/jpeg"),
+                }, format="multipart")
+                self.assertEqual(upload.status_code, 201, upload.data)
+                resposta = self.analisar(chave=upload.data["attachment_key"])
+                self.assertEqual(resposta.status_code, 200, resposta.data)
+                parte = self.gemini.models.generate_content.call_args.kwargs["contents"][1]
+                self.assertEqual(parte.inline_data.mime_type, mime_type)
+                self.assertEqual(parte.inline_data.data, conteudo)
+                self.assertFalse(Produto.objects.exists())
+
     def test_campos_desconhecidos_ficam_nulos(self):
         self.resposta_ia({})
         resposta = self.analisar()
