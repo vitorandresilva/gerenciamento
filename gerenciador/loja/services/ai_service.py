@@ -50,7 +50,7 @@ def analisar_produto(imagem_bytes, mime_type):
             api_key=settings.GEMINI_API_KEY,
             http_options=types.HttpOptions(
                 timeout=settings.GEMINI_TIMEOUT_MS,
-                retry_options=types.HttpRetryOptions(attempts=1),
+                retry_options=types.HttpRetryOptions(attempts=3),
             ),
         ) as client:
             response = client.models.generate_content(
@@ -66,7 +66,7 @@ def analisar_produto(imagem_bytes, mime_type):
             )
     except Exception as exc:
         # O SDK também pode lançar erros de transporte; não exponha seus detalhes.
-        logger.warning("Falha ao consultar o Gemini (%s).", type(exc).__name__)
+        logger.warning("Falha ao consultar o Gemini (%s): %s", type(exc).__name__, exc)
         raise AnaliseProdutoError("Não foi possível analisar a imagem. Tente novamente.") from exc
 
     try:

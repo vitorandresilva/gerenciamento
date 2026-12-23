@@ -3,13 +3,15 @@ from datetime import timedelta
 from dotenv import load_dotenv
 import dj_database_url, os
 
-load_dotenv()
+# O .env é a fonte de verdade; variáveis antigas exportadas no shell não devem
+# vencê-lo (ex.: GEMINI_MODEL de uma sessão anterior).
+load_dotenv(override=True)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
-GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "30000"))
+GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "45000"))
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"

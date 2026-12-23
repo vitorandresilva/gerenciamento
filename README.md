@@ -14,7 +14,7 @@ Configure no `.env` da raiz, sem versionar a chave:
 ```dotenv
 GEMINI_API_KEY=sua-chave
 GEMINI_MODEL=identificador-do-modelo-disponivel-na-sua-conta
-GEMINI_TIMEOUT_MS=30000
+GEMINI_TIMEOUT_MS=45000
 ```
 
 Escolha um modelo com entrada de imagem e saída estruturada. O backend utiliza
