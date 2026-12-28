@@ -105,7 +105,48 @@ manual.
 
 Os arquivos ficam em `gerenciador/media/`, fora do Git, e usam `/media/` nas URLs.
 O Django serve esses arquivos em desenvolvimento com `DEBUG=True`. Em produção,
-configure o servidor de mídia ou um storage Django para servir as URLs geradas.
+no Render, `MEDIA_ROOT` aponta para o disco persistente montado em `/var/data`, e
+o Django serve os arquivos pela rota `/media/`. Esse servidor de arquivos é
+adequado para o porte atual do projeto; para maior tráfego, migre para um storage
+de objetos/CDN. O disco do Render é pago, pertence a uma única instância e
+desabilita deploys sem interrupção; faça backup dos uploads importantes.
+
+## Deploy no Render
+
+O Blueprint `render.yaml` configura a API Django/Gunicorn, PostgreSQL privado,
+migrations em `preDeployCommand`, arquivos estáticos via WhiteNoise e um disco de
+1 GB para uploads. Como discos persistentes só estão disponíveis em serviços
+pagos, o deploy exige plano pago para o serviço web e para o banco. O banco
+definido é o menor plano pago e pode ser aumentado conforme o uso.
+
+1. Importe este repositório no Render como Blueprint; ele detecta `render.yaml`.
+  Confirme os recursos e custos antes de provisionar.
+2. Na configuração inicial do Blueprint, informe `FRONTEND_URL` com a origem
+  completa do site publicado na Vercel (por exemplo,
+  `https://meu-gerenciador.vercel.app`), `GEMINI_API_KEY` e `GEMINI_MODEL`.
+  O Render gera `SECRET_KEY` e configura banco, hosts, migrations e disco.
+3. Na Vercel, configure `NEXT_PUBLIC_API_URL` com a URL do serviço Render mais
+  `/api/v1`, por exemplo `https://gerenciador-api.onrender.com/api/v1`, e faça
+  o deploy do frontend.
+4. Se trocar o domínio da Vercel, atualize `FRONTEND_URL` no Render. Para liberar
+  domínios de preview, configure também `CORS_ALLOWED_ORIGINS` como uma lista
+  separada por vírgulas. Não use `*` em produção.
+
+O `DATABASE_URL` do Blueprint usa a conexão privada do Render. O `.python-version`
+fixa Python 3.13, compatível com `pyproject.toml`. Os arquivos de mídia existentes
+no banco local não são enviados automaticamente para o disco remoto; faça uma
+migração/back-up separado, se precisar preservá-los. Acesso à rota `/media/` é
+público: não envie imagens sensíveis.
+
+Para um deploy manual em vez do Blueprint, use o diretório `backend` como raiz,
+`pip install -r requirements.txt` como comando de build, rode
+`cd gerenciador && python manage.py collectstatic --no-input` no build e
+`cd gerenciador && python manage.py migrate --noinput` antes de iniciar. Inicie
+com `cd gerenciador && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`.
+Monte o disco em `/var/data` e defina `MEDIA_ROOT=/var/data/media`.
+
+As variáveis locais de exemplo estão em `.env.example`; não reutilize a chave
+local em produção nem versiona arquivos `.env`.
 
 ```bash
 cd gerenciador
