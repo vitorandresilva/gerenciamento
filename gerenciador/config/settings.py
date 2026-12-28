@@ -22,7 +22,7 @@ DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 if not DEBUG and not DATABASE_URL:
     raise ImproperlyConfigured("DATABASE_URL precisa ser definida em produção.")
 
-FRONTEND_URL = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+FRONTEND_URL = os.getenv("FRONTEND_URL", "https://gerenciador-iota.vercel.app").strip().rstrip("/")
 _local_origins = ["http://localhost:3000", "http://localhost:3001"] if DEBUG else []
 _configured_origins = [
     origin.strip().rstrip("/")
