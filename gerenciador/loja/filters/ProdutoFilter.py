@@ -2,6 +2,9 @@ import django_filters
 from loja.models.produto import Produto
 
 class ProdutoFilter(django_filters.FilterSet):
+    nome = django_filters.CharFilter(
+        field_name="nome", lookup_expr="icontains"
+    )
     preco_min = django_filters.NumberFilter(
         field_name="preco", lookup_expr="gte"
     ) 
